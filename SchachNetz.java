@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
-import java.util.UUID;
+import java.security.SecureRandom;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -36,6 +36,9 @@ final class SchachNetz {
     private static final int MAX_NACHRICHT = 128;
     private static final int ANMELDEFRIST = 3_000;
     private static final int LESEFRIST = 15_000;
+    private static final String CODE_ZEICHEN = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    private static final int CODE_LAENGE = 4;
+    private static final SecureRandom ZUFALL = new SecureRandom();
 
     private final int port;
     private final URI adresse;
@@ -66,7 +69,8 @@ final class SchachNetz {
         URI ziel = URI.create("//" + text.trim());
         if (ziel.getHost() == null || ziel.getPort() < 1 || ziel.getPort() > 65_535 ||
             ziel.getRawUserInfo() != null || ziel.getRawQuery() != null ||
-            ziel.getRawFragment() != null || !ziel.getRawPath().matches("/[0-9a-fA-F]{32}")) {
+            ziel.getRawFragment() != null ||
+            !ziel.getRawPath().matches("(?i)/[" + CODE_ZEICHEN + "]{" + CODE_LAENGE + "}")) {
             throw new IllegalArgumentException("Erwartet wird IP:Port/Code.");
         }
         return ziel;
@@ -92,7 +96,11 @@ final class SchachNetz {
     }
 
     private void warteAufGast() {
-        String code = UUID.randomUUID().toString().replace("-", "");
+        StringBuilder partiekurzcode = new StringBuilder(CODE_LAENGE);
+        for (int i = 0; i < CODE_LAENGE; i++) {
+            partiekurzcode.append(CODE_ZEICHEN.charAt(ZUFALL.nextInt(CODE_ZEICHEN.length())));
+        }
+        String code = partiekurzcode.toString();
         try (ServerSocket server = new ServerSocket()) {
             synchronized (this) {
                 if (geschlossen) return;
