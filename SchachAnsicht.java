@@ -18,7 +18,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -169,7 +168,7 @@ final class SchachAnsicht extends JPanel {
         baustein(seite, label("Partie beitreten", 17, true, TEXT));
         abstand(seite, 8);
         JTextField adresse = eingabe(adresseingabe);
-        beschriftetesFeld(seite, "Einladungsadresse", adresse);
+        beschriftetesFeld(seite, "IP-Adresse:Port/Code", adresse);
         abstand(seite, 8);
         JButton beitreten = knopf("Verbinden", false, () -> {
             adresseingabe = adresse.getText();
@@ -204,7 +203,7 @@ final class SchachAnsicht extends JPanel {
             abstand(seite, 17);
             Map<String, String> nachName = new LinkedHashMap<>();
             for (String adresse : adressen) {
-                String ip = URI.create(adresse).getHost();
+                String ip = SchachNetz.pruefeAdresse(adresse).getHost();
                 String name = "127.0.0.1".equals(ip) ? "Dieser PC · " + ip : ip;
                 nachName.put(name, adresse);
             }
@@ -218,18 +217,18 @@ final class SchachAnsicht extends JPanel {
                 link.setText(nachName.get(netzwerke.getSelectedItem()));
                 link.setCaretPosition(0);
             });
-            beschriftetesFeld(seite, "Einladungsadresse", link);
+            beschriftetesFeld(seite, "IP-Adresse:Port/Code", link);
             abstand(seite, 8);
-            JTextArea rueckmeldung = textBlock("Teile die Adresse mit deinem Mitspieler.", 13, NEBEN, 56);
-            baustein(seite, volleBreite(knopf("Adresse kopieren", true, () -> {
+            JTextArea rueckmeldung = textBlock("Teile die Einladung mit deinem Mitspieler.", 13, NEBEN, 56);
+            baustein(seite, volleBreite(knopf("Einladung kopieren", true, () -> {
                 try {
                     Toolkit.getDefaultToolkit().getSystemClipboard()
                         .setContents(new StringSelection(link.getText()), null);
-                    rueckmeldung.setText("Adresse wurde kopiert.");
+                    rueckmeldung.setText("Einladung wurde kopiert.");
                 } catch (IllegalStateException fehler) {
                     link.requestFocusInWindow();
                     link.selectAll();
-                    rueckmeldung.setText("Adresse markiert. Du kannst sie manuell kopieren.");
+                    rueckmeldung.setText("Einladung markiert. Du kannst sie manuell kopieren.");
                 }
             }), 41));
             abstand(seite, 9);
@@ -467,6 +466,7 @@ final class SchachAnsicht extends JPanel {
         public int getScrollableUnitIncrement(java.awt.Rectangle bereich, int achse, int richtung) {
             return 20;
         }
+
         public int getScrollableBlockIncrement(java.awt.Rectangle bereich, int achse, int richtung) {
             return Math.max(20, bereich.height - 20);
         }
